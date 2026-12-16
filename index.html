@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Casa">
+<meta name="theme-color" content="#f6f6f3">
+<title>Casa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f6f3; --card:#fff; --soft:#f0f0ec; --ink:#1d1f24; --mute:#6b6f78; --line:#e4e4de;
+  --coral:#FF6B6B; --yellow:#FFD93D; --jade:#6BCB77; --blue:#4D96FF; --pink:#FF6FB5;
+  --cuina:var(--yellow); --menjador:var(--jade); --habitacions:var(--pink); --lavabo:var(--blue);
+  --okc:#1f6b2c; --okb:#dff3e1; --migc:#7a5b00; --migb:#fff4c2; --altc:#a82a2a; --altb:#ffe1e1;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#16171a; --card:#1f2125; --soft:#2a2d33; --ink:#f1f2f4; --mute:#9a9ea8; --line:#33363d;
+    --okc:#8fe09a; --okb:#1d3322; --migc:#f2d46a; --migb:#3a3314; --altc:#ff9b9b; --altb:#3d2020}
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:Inter,system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg);line-height:1.4;
+  padding:max(20px,env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
+main{max-width:560px;margin:0 auto}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+h1{font-size:1.7rem;font-weight:700;letter-spacing:-.02em;margin:4px 0 16px}
+[hidden]{display:none!important}
+
+/* controls */
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;gap:3px;margin-bottom:6px}
+.seg button{flex:1;border:0;background:transparent;padding:9px 8px;border-radius:9px;font-weight:600;font-size:.92rem;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.hint{font-size:.82rem;color:var(--mute);margin-bottom:14px}
+
+/* resum */
+.sum{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:16px}
+.sum .big{font-size:1.05rem;font-weight:700}
+.sum p{color:var(--mute);font-size:.88rem;margin-top:2px}
+.pb{height:6px;border-radius:99px;background:var(--soft);overflow:hidden;margin:10px 0 0}
+.pb i{display:block;height:100%;border-radius:99px;background:var(--c,var(--jade));transition:width .25s}
+
+/* estances */
+.room{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:14px;overflow:hidden}
+.room>header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 0}
+.rt{display:flex;align-items:center;gap:10px;min-width:0}
+.rt::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;background:var(--c)}
+.room h2{font-size:1.1rem;font-weight:700}
+.pill{font-size:.74rem;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--mute)}
+.cnt{font-size:.82rem;color:var(--mute);white-space:nowrap}
+.room .pb{margin:10px 16px 0}
+.cols{display:flex;padding:10px 12px 0}
+.cols span{width:40px;text-align:center;font-size:.7rem;font-weight:600;color:var(--mute)}
+.cols span.cur{color:var(--ink)}
+ul{list-style:none;padding:0}
+.room ul{padding:0 12px 6px}
+h3{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);padding:12px 4px 2px}
+li{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+li:last-child{border-bottom:0}
+.bx{display:grid;place-items:center;width:40px;height:52px;cursor:pointer;flex:none}
+input[type=checkbox]{position:absolute;opacity:0;pointer-events:none}
+.box{width:26px;height:26px;border-radius:8px;border:2px solid color-mix(in srgb,var(--mute) 55%,var(--card));background:var(--card);display:grid;place-items:center;transition:background .12s,border-color .12s}
+.box.cur{border-color:var(--ink)}
+input:checked+.box{background:var(--c);border-color:var(--c)}
+input:checked+.box::after{content:"";width:6px;height:11px;border:solid #1d1f24;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+input:focus-visible+.box{outline:3px solid var(--blue);outline-offset:2px}
+.tx{flex:1;min-width:0;padding:8px 0 8px 10px}
+.t{display:block;font-weight:500;line-height:1.25}
+li.on .t{color:var(--mute);text-decoration:line-through}
+.meta{display:flex;gap:6px;align-items:center;margin-top:3px;flex-wrap:wrap}
+.b{font-size:.72rem;font-weight:600;padding:1px 8px;border-radius:99px;display:inline-block}
+.b.ok{color:var(--okc);background:var(--okb)}.b.mig{color:var(--migc);background:var(--migb)}.b.alt{color:var(--altc);background:var(--altb)}
+.b.n{color:var(--mute);background:var(--soft)}
+.min{border:0;background:transparent;padding:1px 4px;font-size:.74rem;color:var(--mute);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.leg{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0 4px}
+.note{text-align:center;color:var(--mute);font-size:.8rem}
+
+/* formularis */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:16px}
+form.add{display:grid;gap:8px}
+.row{display:flex;gap:8px}
+input[type=text],input[type=number],select{width:100%;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:11px 12px;font-size:1rem}
+input[type=text]:focus,input[type=number]:focus,select:focus{outline:2px solid var(--blue);outline-offset:-1px}
+.w-n{flex:0 0 84px}
+.btn{border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:600;padding:11px 16px}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn:active{opacity:.85}
+.chk{display:flex;align-items:center;gap:8px;font-size:.86rem;color:var(--mute)}
+.chk input{position:static;opacity:1;pointer-events:auto;width:18px;height:18px;accent-color:var(--ink)}
+
+/* llistes */
+.sec{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:18px 4px 8px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 14px;margin-bottom:12px}
+.list li{padding:10px 0;gap:10px}
+.list .grow{flex:1;min-width:0}
+.list .nm{font-weight:600}
+.list .sub{font-size:.8rem;color:var(--mute)}
+.step{display:flex;align-items:center;gap:2px}
+.step button{width:34px;height:34px;border-radius:10px;border:0;background:var(--soft);font-size:1.1rem;font-weight:600}
+.step span{min-width:30px;text-align:center;font-weight:700}
+.x{border:0;background:transparent;color:var(--mute);font-size:1.3rem;line-height:1;padding:6px 8px;border-radius:8px}
+.x:active{background:var(--soft)}
+.empty{color:var(--mute);text-align:center;padding:18px 8px;font-size:.92rem}
+.cmp li .bx{height:44px;width:34px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 13px;font-size:.88rem;font-weight:500;display:inline-flex;gap:6px;align-items:center}
+.chips button.en{background:var(--soft);color:var(--mute);border-style:dashed}
+.chips .del{color:var(--altc);font-weight:700}
+.top-actions{display:flex;justify-content:space-between;align-items:center;margin:4px 4px 10px;font-size:.88rem;color:var(--mute)}
+.link{border:0;background:transparent;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:4px}
+
+/* historial */
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.tabs button{flex:none;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:.9rem;display:inline-flex;align-items:center;gap:8px}
+.tabs button::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.calh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.calh strong{font-size:1.1rem;font-weight:700;text-transform:capitalize}
+.nav{display:flex;gap:6px}
+.nav button{width:38px;height:38px;border-radius:10px;border:0;background:var(--soft);font-size:1.1rem}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.grid>span{font-size:.72rem;font-weight:600;color:var(--mute);padding-bottom:3px}
+.dia{aspect-ratio:1;border:0;border-radius:10px;background:transparent;position:relative;font-size:.92rem}
+.dia.fet{background:var(--c);color:#1d1f24;font-weight:700}
+.dia b{position:absolute;right:1px;top:-3px;font-size:.6rem;background:var(--ink);color:var(--bg);border-radius:99px;min-width:15px;padding:1px 4px}
+.dia.avui{box-shadow:inset 0 0 0 2px var(--ink)}
+.dia.sel{outline:2px solid var(--blue);outline-offset:1px}
+.card h4{font-size:1rem;font-weight:700;margin-bottom:6px}
+.card p{color:var(--mute)}
+.card ul li{padding:8px 0;justify-content:space-between;gap:10px}
+.mk{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--c);font-size:.7rem;font-weight:700;color:#1d1f24;margin-right:8px}
+
+/* peu i barra */
+footer{text-align:center;margin-top:10px}
+#estat{display:inline-block;font-size:.78rem;color:var(--mute)}
+.dock{position:fixed;left:50%;transform:translateX(-50%);width:100%;max-width:560px;bottom:0;display:flex;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
+.dock button{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;
+  font-size:.7rem;font-weight:600;color:var(--mute);border-radius:12px}
+.dock svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dock button[aria-selected=true]{color:var(--ink)}
+.dock button[aria-selected=true] svg{stroke-width:2.4}
+.dock button[aria-selected=true]::before{content:"";width:28px;height:3px;border-radius:99px;background:var(--blue);margin-bottom:1px;order:-1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="tit">Neteja</h1>
+
+  <div id="vtasques">
+    <div class="seg" id="who" role="group" aria-label="Qui ets?"></div>
+    <p class="hint" id="whoHint"></p>
+    <section class="sum" id="hero" aria-live="polite"></section>
+    <div id="rooms"></div>
+    <div class="leg"><span class="b ok">al dia</span><span class="b mig">s’acosta</span><span class="b alt">toca ja</span></div>
+    <p class="note">S1 i S2 són les dues setmanes del torn; la segona és opcional.<br>Toca els minuts d’una tasca per canviar-los.</p>
+  </div>
+
+  <div id="vtupers" hidden>
+    <form class="card add" id="fTuper" autocomplete="off">
+      <input type="text" name="nom" placeholder="Què hi ha al tuper? (ex. Llenties)" required maxlength="60" aria-label="Nom del tuper">
+      <div class="row">
+        <input type="number" name="rac" class="w-n" value="1" min="1" max="20" inputmode="numeric" aria-label="Racions">
+        <select name="qui" aria-label="Qui l’ha cuinat"><option>Erica</option><option>Júlia</option></select>
+        <button class="btn" type="submit">Afegeix</button>
+      </div>
+      <p class="sub" style="font-size:.78rem;color:var(--mute)">Racions i qui l’ha cuinat. La data és la d’avui.</p>
+    </form>
+    <div id="llTupers"></div>
+  </div>
+
+  <div id="vcompra" hidden>
+    <form class="card add" id="fCompra" autocomplete="off">
+      <input type="text" name="nom" placeholder="Afegeix un producte" required maxlength="60" aria-label="Producte">
+      <div class="row">
+        <input type="text" name="qty" placeholder="Quantitat" maxlength="20" aria-label="Quantitat">
+        <select name="cat" aria-label="Secció"></select>
+      </div>
+      <div class="row" style="align-items:center;justify-content:space-between">
+        <label class="chk"><input type="checkbox" name="hab"> Guarda’l com a habitual</label>
+        <button class="btn" type="submit">Afegeix</button>
+      </div>
+    </form>
+    <div id="llCompra"></div>
+    <div id="llHab"></div>
+  </div>
+
+  <div id="vhistorial" hidden></div>
+
+  <footer><span id="estat"></span></footer>
+</main>
+
+<nav class="dock" role="tablist" aria-label="Seccions">
+  <button role="tab" data-v="tasques" aria-selected="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>Tasques</button>
+  <button role="tab" data-v="tupers" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="11" rx="2"/><path d="M5 9l1.5-4h11L19 9"/></svg>Tupers</button>
+  <button role="tab" data-v="compra" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h10.2L20 7H6"/><circle cx="9" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/></svg>Compra</button>
+  <button role="tab" data-v="historial" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Historial</button>
+</nav>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* ============ 1) FIREBASE ============ */
+const firebaseConfig = {
+  apiKey: "AIzaSyAYxGOfyjRqNG-gvwJXbN1-hBSxHNFIG5c",
+  authDomain: "tasques-casa-cff62.firebaseapp.com",
+  projectId: "tasques-casa-cff62",
+  storageBucket: "tasques-casa-cff62.firebasestorage.app",
+  messagingSenderId: "745051195671",
+  appId: "1:745051195671:web:eda7432a388c1a29274f52"
+};
+
+/* ============ 2) ROTACIÓ ============
+   Dilluns de la setmana d'inici. Cicle 0: Erica = cuina + menjador, Júlia = lavabo + habitacions. */
+const INICI = new Date(2026, 10, 2); // 2 nov 2026 (mes de 0 a 11)
+
+/* ============ 3) TASQUES ============
+   [clau, nom, minuts estimats, cada quants dies hauria de fer-se] */
+const R = (id, nom, c, grup, files) => {
+  let h = "";
+  const rows = files.map(f => {
+    if (typeof f === "string") { h = f; return {h: f}; }
+    const [k, n, min, fr] = f;
+    return {id: id + "_" + k, nom: n, nl: h ? `${n} (${h.toLowerCase()})` : n, min, f: fr};
+  });
+  return {id, nom, c, grup, rows, tasks: rows.filter(x => x.id)};
+};
+const ESTANCIES = [
+  R("cuina", "Cuina", "var(--cuina)", 0, [
+    ["fogons","Fogons",15,7], ["nevera","Nevera",15,30], ["airfryer","Airfryer",10,14],
+    ["escombrar","Terra (escombrar)",5,7], ["fregar","Terra (fregar)",10,7],
+    ["pica","Pica + encimera",10,7], ["microones","Microones",5,14], ["escuraplats","Escuraplats",5,14]]),
+  R("menjador", "Menjador", "var(--menjador)", 0, [
+    ["pols","Pols",10,7], ["ordenar","Ordenar",10,7],
+    ["escombrar","Terra (escombrar)",5,7], ["fregar","Terra (fregar)",10,7]]),
+  R("habitacions", "Habitacions", "var(--habitacions)", 1, [
+    "Habitació petita",
+    ["p_pols","Pols",5,7], ["p_escombrar","Terra (escombrar)",5,7], ["p_fregar","Terra (fregar)",5,7], ["p_ordenar","Ordenar",10,7],
+    "Habitació gran",
+    ["g_pols","Pols",10,7], ["g_escombrar","Terra (escombrar)",5,7], ["g_fregar","Terra (fregar)",10,7], ["g_ordenar","Ordenar",10,7]]),
+  R("lavabo", "Lavabo", "var(--lavabo)", 1, [
+    ["vater","Vàter",10,7], ["mirall","Mirall",5,14], ["pica","Pica",5,7],
+    ["escombrar","Terra (escombrar)",5,7], ["fregar","Terra (fregar)",5,7], ["dutxa","Dutxa",15,7]])
+];
+const PERSONES = ["Erica", "Júlia"];
+const CATS = ["Fruita i verdura","Làctics i ous","Carn i peix","Rebost","Congelats","Neteja i higiene","Altres"];
+const VISTES = {tasques: "Neteja", tupers: "Tupers", compra: "Llista de compra", historial: "Historial"};
+
+/* ---------- dates i utilitats ---------- */
+const DIA = 864e5;
+const MESOS = ["gener","febrer","març","abril","maig","juny","juliol","agost","setembre","octubre","novembre","desembre"];
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const avui = new Date(); avui.setHours(0,0,0,0);
+const cicleDe = d => Math.floor(Math.round((d - INICI) / DIA) / 14);
+const cicle = cicleDe(avui), kc = "cicle-" + cicle;
+const diaCicle = (((Math.round((avui - INICI) / DIA)) % 14) + 14) % 14;
+const resp = (g, c = cicle) => (g === 0) === (((c % 2) + 2) % 2 === 0) ? "Erica" : "Júlia";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nouId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+const fa = u => { const d = Math.round((avui - parse(u)) / DIA); return d <= 0 ? "avui" : d === 1 ? "ahir" : `fa ${d} dies`; };
+const obj = o => Object.keys(o).filter(k => o[k] && typeof o[k] === "object");
+
+/* ---------- estat ---------- */
+let cicles = {}, temps = {}, tupers = {}, compra = {}, habituals = {};
+let jo = localStorage.getItem("jo") || "";
+let vista = "tasques", histRoom = "cuina", mes = new Date(avui.getFullYear(), avui.getMonth(), 1), diaSel = ymd(avui), editHab = false;
+const estat = document.getElementById("estat");
+const minuts = t => (typeof temps[t.id] === "number" ? temps[t.id] : t.min);
+const fmt = m => m >= 60 ? `${Math.floor(m/60)} h${m % 60 ? " " + (m % 60) + " min" : ""}` : `${m} min`;
+
+/* ---------- sincronització ---------- */
+const configurat = !Object.values(firebaseConfig).some(v => String(v).startsWith("POSA"));
+let col = null;
+const guardaLocal = () => localStorage.setItem("neteja-v3", JSON.stringify({cicles, temps, tupers, compra, habituals}));
+const DOCS = {temps: () => temps, tupers: () => tupers, compra: () => compra, habituals: () => habituals};
+
+if (configurat && window.firebase) {
+  firebase.initializeApp(firebaseConfig);
+  col = firebase.firestore().collection("neteja");
+  col.onSnapshot(
+    qs => {
+      cicles = {}; temps = {}; tupers = {}; compra = {}; habituals = {};
+      qs.forEach(d => {
+        if (d.id === "temps") temps = d.data();
+        else if (d.id === "tupers") tupers = d.data();
+        else if (d.id === "compra") compra = d.data();
+        else if (d.id === "habituals") habituals = d.data();
+        else cicles[d.id] = d.data();
+      });
+      estat.textContent = "Sincronitzat ✓"; pinta();
+    },
+    () => { estat.textContent = "Sense connexió amb la base de dades"; }
+  );
+} else {
+  try {
+    const s = JSON.parse(localStorage.getItem("neteja-v3") || localStorage.getItem("neteja-v2")) || {};
+    cicles = s.cicles || {}; temps = s.temps || {}; tupers = s.tupers || {}; compra = s.compra || {}; habituals = s.habituals || {};
+  } catch {}
+  estat.textContent = "Mode local (sense sincronitzar)";
+}
+
+/* escriu un camp d'un document (valor null = esborra) */
+function desa(doc, camp, valor, repinta = true) {
+  const o = doc === "temps" ? temps : doc === "tupers" ? tupers : doc === "compra" ? compra : habituals;
+  if (valor === null) delete o[camp]; else o[camp] = valor;
+  if (col) col.doc(doc).set({[camp]: valor === null ? firebase.firestore.FieldValue.delete() : valor}, {merge: true});
+  else guardaLocal();
+  if (repinta) pinta();
+}
+function marca(id, on) {
+  const v = ymd(avui);
+  cicles[kc] = cicles[kc] || {};
+  if (on) cicles[kc][id] = v; else delete cicles[kc][id];
+  if (col) col.doc(kc).set({[id]: on ? v : firebase.firestore.FieldValue.delete()}, {merge: true});
+  else guardaLocal();
+  pinta();
+}
+
+/* ---------- càlculs ---------- */
+function ultima(id) {
+  let m = "";
+  for (const c in cicles) for (const k of [id, id + "__2"]) { const v = cicles[c][k]; if (typeof v === "string" && v > m) m = v; }
+  return m;
+}
+function badge(t) {
+  const u = ultima(t.id);
+  if (!u) return {txt: "sense registre", cls: "n"};
+  const d = Math.round((avui - parse(u)) / DIA), r = d / t.f;
+  return {txt: fa(u), cls: r < .75 ? "ok" : r < 1 ? "mig" : "alt"};
+}
+
+/* ---------- pintar ---------- */
+function pinta() {
+  document.getElementById("tit").textContent = VISTES[vista];
+  document.querySelectorAll(".dock button").forEach(b => b.setAttribute("aria-selected", b.dataset.v === vista));
+  Object.keys(VISTES).forEach(v => document.getElementById("v" + v).hidden = vista !== v);
+  ({tasques: pintaTasques, tupers: pintaTupers, compra: pintaCompra, historial: pintaHist})[vista]();
+}
+
+function pintaTasques() {
+  document.getElementById("who").innerHTML = [["", "Tot"], ...PERSONES.map(p => [p, p])]
+    .map(([p, n]) => `<button data-p="${p}" aria-pressed="${p === jo}">${n}</button>`).join("");
+  document.getElementById("whoHint").textContent = PERSONES
+    .map(p => `${p}: ${ESTANCIES.filter(e => resp(e.grup) === p).map(e => e.nom.toLowerCase()).join(" + ")}`).join("  ·  ");
+
+  const cur = cicles[kc] || {}, sw = diaCicle < 7 ? 0 : 1;
+  const vis = ESTANCIES.filter(e => !jo || resp(e.grup) === jo);
+  let total = 0, fetes = 0, resta = 0;
+  document.getElementById("rooms").innerHTML = vis.map(e => {
+    let n = 0, f = 0, rest = 0, html = "";
+    e.rows.forEach(r => {
+      if (r.h) { html += `<h3>${r.h}</h3>`; return; }
+      const ks = [r.id, r.id + "__2"], ck = ks.map(k => typeof cur[k] === "string"), on = ck[0] || ck[1];
+      const m = minuts(r), b = badge(r);
+      n++; if (on) f++; else rest += m;
+      html += `<li class="${on ? "on" : ""}">` + ks.map((k, i) =>
+        `<label class="bx"><input type="checkbox" data-id="${k}" ${ck[i] ? "checked" : ""} aria-label="${r.nom}, setmana ${i + 1}"><span class="box ${i === sw ? "cur" : ""}" aria-hidden="true"></span></label>`).join("") +
+        `<div class="tx"><span class="t">${r.nom}</span><span class="meta"><span class="b ${b.cls}">${b.txt}</span><button class="min" data-t="${r.id}" aria-label="Minuts de ${r.nom}">${m} min</button></span></div></li>`;
+    });
+    total += n; fetes += f; resta += rest;
+    const pct = n ? Math.round(f / n * 100) : 0;
+    return `<section class="room" style="--c:${e.c}">
+      <header><div class="rt"><h2>${e.nom}</h2><span class="pill">${resp(e.grup)}</span></div>
+        <span class="cnt">${f === n ? "Feta ✓" : `${f}/${n} · ${fmt(rest)}`}</span></header>
+      <div class="pb"><i style="width:${pct}%"></i></div>
+      <div class="cols"><span class="${sw === 0 ? "cur" : ""}">S1</span><span class="${sw === 1 ? "cur" : ""}">S2</span></div>
+      <ul>${html}</ul></section>`;
+  }).join("");
+
+  const pct = total ? Math.round(fetes / total * 100) : 0, resten = 14 - diaCicle;
+  document.getElementById("hero").innerHTML = `
+    <div class="big">${jo ? `Torn de ${jo}` : "Tota la casa"} · ${pct}%</div>
+    <p>${fetes} de ${total} tasques fetes · ${resta ? `queden ${fmt(resta)}` : "tot llest"}</p>
+    <div class="pb"><i style="width:${pct}%"></i></div>
+    <p style="margin-top:8px">Setmana ${sw + 1} de 2 · canvi de torn d’aquí a ${resten} ${resten === 1 ? "dia" : "dies"}</p>`;
+}
+
+function pintaTupers() {
+  const ids = obj(tupers).sort((a, b) => (tupers[a].data || "").localeCompare(tupers[b].data || "") || a.localeCompare(b));
+  const rac = ids.reduce((s, i) => s + (tupers[i].rac || 0), 0);
+  document.getElementById("llTupers").innerHTML = ids.length
+    ? `<div class="top-actions"><span>${ids.length} ${ids.length === 1 ? "tuper" : "tupers"} · ${rac} ${rac === 1 ? "ració" : "racions"}</span></div>
+       <ul class="list">${ids.map(i => {
+         const t = tupers[i];
+         return `<li><div class="grow"><div class="nm">${esc(t.nom)}</div><div class="sub">${esc(t.qui || "")} · ${fa(t.data)}</div></div>
+           <div class="step"><button data-a="men" data-i="${i}" aria-label="Una ració menys">−</button><span>${t.rac}</span><button data-a="mes" data-i="${i}" aria-label="Una ració més">+</button></div>
+           <button class="x" data-a="del" data-i="${i}" aria-label="Esborra ${esc(t.nom)}">×</button></li>`;
+       }).join("")}</ul>`
+    : `<p class="empty">No hi ha cap tuper. Afegeix-ne un amunt.</p>`;
+}
+
+function pintaCompra() {
+  const ids = obj(compra);
+  const per = ids.filter(i => !compra[i].fet).length, fets = ids.length - per;
+  const srt = (a, b) => (compra[a].fet ? 1 : 0) - (compra[b].fet ? 1 : 0) || compra[a].nom.localeCompare(compra[b].nom, "ca");
+  const grups = CATS.map(c => [c, ids.filter(i => (compra[i].cat || "Altres") === c).sort(srt)]).filter(([, l]) => l.length);
+  document.getElementById("llCompra").innerHTML = ids.length
+    ? `<div class="top-actions"><span>${per} per comprar${fets ? ` · ${fets} al carro` : ""}</span>${fets ? `<button class="link" data-a="netejaFets">Esborra els comprats</button>` : ""}</div>` +
+      grups.map(([c, l]) => `<div class="sec">${c}</div><ul class="list cmp">${l.map(i => {
+        const it = compra[i];
+        return `<li class="${it.fet ? "on" : ""}" style="--c:var(--jade)"><label class="bx"><input type="checkbox" data-c="${i}" ${it.fet ? "checked" : ""} aria-label="${esc(it.nom)}"><span class="box"></span></label>
+          <div class="grow"><span class="nm t">${esc(it.nom)}</span>${it.qty ? `<div class="sub">${esc(it.qty)}</div>` : ""}</div>
+          <button class="x" data-a="delc" data-i="${i}" aria-label="Treu ${esc(it.nom)}">×</button></li>`;
+      }).join("")}</ul>`).join("")
+    : `<p class="empty">La llista és buida.</p>`;
+
+  const hs = obj(habituals).sort((a, b) => habituals[a].nom.localeCompare(habituals[b].nom, "ca"));
+  const enLlista = nom => ids.some(i => !compra[i].fet && compra[i].nom.toLowerCase() === nom.toLowerCase());
+  document.getElementById("llHab").innerHTML = hs.length
+    ? `<div class="top-actions" style="margin-top:20px"><span class="sec" style="margin:0">Habituals</span><button class="link" data-a="editHab">${editHab ? "Fet" : "Edita"}</button></div>
+       <div class="chips">${hs.map(h => editHab
+         ? `<button data-a="delh" data-i="${h}">${esc(habituals[h].nom)} <span class="del">×</span></button>`
+         : `<button class="${enLlista(habituals[h].nom) ? "en" : ""}" data-a="addh" data-i="${h}">${enLlista(habituals[h].nom) ? "✓" : "+"} ${esc(habituals[h].nom)}</button>`).join("")}</div>`
+    : "";
+}
+
+function pintaHist() {
+  const e = ESTANCIES.find(x => x.id === histRoom);
+  const perDia = {};
+  for (const c in cicles) for (const id in cicles[c]) {
+    const v = cicles[c][id], t = e.tasks.find(x => x.id === id.replace(/__2$/, ""));
+    if (t && typeof v === "string" && !(perDia[v] || []).includes(t)) (perDia[v] = perDia[v] || []).push(t);
+  }
+  const y = mes.getFullYear(), m = mes.getMonth();
+  const buit = (new Date(y, m, 1).getDay() + 6) % 7, nd = new Date(y, m + 1, 0).getDate();
+  let cel = ["dl","dt","dc","dj","dv","ds","dg"].map(d => `<span>${d}</span>`).join("") + "<span></span>".repeat(buit);
+  for (let d = 1; d <= nd; d++) {
+    const k = ymd(new Date(y, m, d)), n = (perDia[k] || []).length;
+    cel += `<button class="dia ${n ? "fet" : ""} ${k === ymd(avui) ? "avui" : ""} ${k === diaSel ? "sel" : ""}" data-d="${k}">${d}${n ? `<b>${n}</b>` : ""}</button>`;
+  }
+  const dets = perDia[diaSel] || [], dd = parse(diaSel), quan = `${dd.getDate()} de ${MESOS[dd.getMonth()]}`;
+  const det = dets.length
+    ? `<h4>${quan} · ${resp(e.grup, cicleDe(dd))}</h4><ul>${dets.map(t => `<li><span><span class="mk">✓</span>${t.nl}</span></li>`).join("")}</ul>`
+    : `<h4>${quan}</h4><p>Cap tasca de ${e.nom.toLowerCase()} aquest dia.</p>`;
+  document.getElementById("vhistorial").innerHTML = `
+    <div class="tabs" role="group" aria-label="Estança">${ESTANCIES.map(x =>
+      `<button data-r="${x.id}" style="--c:${x.c}" aria-pressed="${x.id === histRoom}">${x.nom}</button>`).join("")}</div>
+    <div class="card" style="--c:${e.c}">
+      <div class="calh"><strong>${MESOS[m]} ${y}</strong>
+        <div class="nav"><button data-m="-1" aria-label="Mes anterior">‹</button><button data-m="1" aria-label="Mes següent">›</button></div></div>
+      <div class="grid">${cel}</div></div>
+    <div class="card" style="--c:${e.c}">${det}</div>
+    <div class="card"><h4>Última vegada: ${e.nom.toLowerCase()}</h4><ul>${e.tasks.map(t => {
+      const b = badge(t); return `<li><span>${t.nl}</span><span class="b ${b.cls}">${b.txt}</span></li>`; }).join("")}</ul></div>`;
+}
+
+/* ---------- events: tasques ---------- */
+document.getElementById("rooms").addEventListener("change", e => {
+  if (e.target.dataset.id) marca(e.target.dataset.id, e.target.checked);
+});
+document.getElementById("rooms").addEventListener("click", e => {
+  const b = e.target.closest(".min"); if (!b) return;
+  const t = ESTANCIES.flatMap(x => x.tasks).find(x => x.id === b.dataset.t);
+  const r = prompt(`Quants minuts es tarda a fer «${t.nom}»?`, minuts(t));
+  const n = r === null ? NaN : parseInt(r, 10);
+  if (n >= 0 && n <= 600) desa("temps", t.id, n);
+});
+document.getElementById("who").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  jo = b.dataset.p;
+  localStorage.setItem("jo", jo);
+  document.querySelector("#fTuper [name=qui]").value = jo || "Erica";
+  if (jo) histRoom = ESTANCIES.find(x => resp(x.grup) === jo).id;
+  pinta();
+});
+
+/* ---------- events: tupers ---------- */
+document.getElementById("fTuper").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = e.target, nom = f.nom.value.trim(); if (!nom) return;
+  const rac = Math.max(1, Math.min(20, parseInt(f.rac.value, 10) || 1));
+  desa("tupers", nouId(), {nom, rac, qui: f.qui.value, data: ymd(avui)});
+  f.nom.value = ""; f.rac.value = 1; f.nom.focus();
+});
+document.getElementById("llTupers").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const i = b.dataset.i, t = tupers[i]; if (!t) return;
+  if (b.dataset.a === "mes") desa("tupers", i, {...t, rac: Math.min(20, t.rac + 1)});
+  else if (b.dataset.a === "men") {
+    if (t.rac > 1) desa("tupers", i, {...t, rac: t.rac - 1});
+    else if (confirm(`Era l’última ració. Esborrar «${t.nom}»?`)) desa("tupers", i, null);
+  } else if (b.dataset.a === "del") { if (confirm(`Esborrar «${t.nom}»?`)) desa("tupers", i, null); }
+});
+
+/* ---------- events: compra ---------- */
+const selCat = document.querySelector("#fCompra [name=cat]");
+selCat.innerHTML = CATS.map(c => `<option>${c}</option>`).join("");
+document.getElementById("fCompra").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = e.target, nom = f.nom.value.trim(); if (!nom) return;
+  const qty = f.qty.value.trim(), cat = f.cat.value;
+  desa("compra", nouId(), {nom, qty, cat, fet: false}, false);
+  if (f.hab.checked && !obj(habituals).some(h => habituals[h].nom.toLowerCase() === nom.toLowerCase()))
+    desa("habituals", nouId(), {nom, cat, qty}, false);
+  f.hab.checked = false; f.nom.value = ""; f.qty.value = ""; f.nom.focus();
+  pinta();
+});
+document.getElementById("llCompra").addEventListener("change", e => {
+  const i = e.target.dataset.c; if (i && compra[i]) desa("compra", i, {...compra[i], fet: e.target.checked});
+});
+document.getElementById("llCompra").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.a === "delc") desa("compra", b.dataset.i, null);
+  if (b.dataset.a === "netejaFets") {
+    obj(compra).filter(i => compra[i].fet).forEach(i => desa("compra", i, null, false));
+    pinta();
+  }
+});
+document.getElementById("llHab").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const a = b.dataset.a, i = b.dataset.i;
+  if (a === "editHab") { editHab = !editHab; pinta(); }
+  else if (a === "delh") desa("habituals", i, null);
+  else if (a === "addh") {
+    const h = habituals[i]; if (!h) return;
+    if (obj(compra).some(k => !compra[k].fet && compra[k].nom.toLowerCase() === h.nom.toLowerCase())) return;
+    desa("compra", nouId(), {nom: h.nom, qty: h.qty || "", cat: h.cat || "Altres", fet: false});
+  }
+});
+
+/* ---------- events: navegació i historial ---------- */
+document.querySelector(".dock").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (b) { vista = b.dataset.v; scrollTo(0, 0); pinta(); }
+});
+document.getElementById("vhistorial").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.r) histRoom = b.dataset.r;
+  if (b.dataset.m) mes = new Date(mes.getFullYear(), mes.getMonth() + Number(b.dataset.m), 1);
+  if (b.dataset.d) diaSel = b.dataset.d;
+  pinta();
+});
+
+document.querySelector("#fTuper [name=qui]").value = jo || "Erica";
+if (jo) histRoom = (ESTANCIES.find(x => resp(x.grup) === jo) || ESTANCIES[0]).id;
+pinta();
+</script>
+</body>
+</html>
